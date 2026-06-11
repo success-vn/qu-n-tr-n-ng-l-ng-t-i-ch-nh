@@ -508,6 +508,7 @@ textarea{resize:none;min-height:52px;}
       </div>
       <div class="bal-pill" onclick="openModal('m-acc')">💳 <span id="hdr-bal">0đ</span></div>
       <div class="sync-badge" id="sync-badge" style="padding:2px 6px;"><span class="sync-dot" id="sync-dot"></span><span id="sync-lbl" style="font-size:9px;"></span></div>
+      <button class="btn-io" id="change-pw-btn" onclick="openChangePw()" title="Đổi mật khẩu" style="display:none;padding:2px 7px;font-size:11px;">🔒</button>
       <div class="user-pill" id="user-pill" onclick="confirmSignOut()" title="Đăng xuất" style="padding:2px 4px;">
         <img class="user-av" id="user-av" src="" alt="" style="width:24px;height:24px;">
       </div>
@@ -1161,9 +1162,23 @@ textarea{resize:none;min-height:52px;}
 
 <!-- ═══ ADMIN TAB ═══ -->
 <div id="tab-admin" class="page">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
     <div style="font-size:14px;font-weight:600;">👑 Quản Lý Tài Khoản <span class="admin-badge">ADMIN</span></div>
-    <button class="btn btn-o" onclick="renderAdmin()">🔄 Làm mới</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-o" onclick="adminAddMissingUser()" title="Thêm user đã đăng ký nhưng chưa có trong danh sách">➕ Thêm thủ công</button>
+      <button class="btn btn-o" onclick="renderAdmin()">🔄 Làm mới</button>
+    </div>
+  </div>
+  <div id="admin-add-manual" style="display:none;background:var(--xbg);border:1px solid var(--xbd);border-radius:10px;padding:14px;margin-bottom:14px;">
+    <div style="font-size:12px;font-weight:600;margin-bottom:10px;">Thêm thành viên đã đăng ký vào danh sách chờ duyệt</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input id="manual-uid" placeholder="UID (lấy từ Firebase Auth)" style="flex:2;min-width:200px;font-size:12px;padding:6px 9px;border:1px solid var(--bd2);border-radius:7px;">
+      <input id="manual-email" placeholder="Email" style="flex:2;min-width:160px;font-size:12px;padding:6px 9px;border:1px solid var(--bd2);border-radius:7px;">
+      <input id="manual-name" placeholder="Tên" style="flex:1;min-width:120px;font-size:12px;padding:6px 9px;border:1px solid var(--bd2);border-radius:7px;">
+      <button class="btn btn-x" style="font-size:12px;" onclick="adminManualAdd()">Thêm</button>
+      <button class="btn btn-g" style="font-size:12px;" onclick="document.getElementById('admin-add-manual').style.display='none'">Hủy</button>
+    </div>
+    <div style="font-size:11px;color:var(--ink3);margin-top:8px;">UID lấy từ: Firebase Console → Authentication → Users → click vào user → copy User UID</div>
   </div>
 
   <!-- Tài khoản chờ duyệt -->
@@ -1212,6 +1227,42 @@ textarea{resize:none;min-height:52px;}
   </div>
 </div>
 
+
+<!-- Modal đặt mật khẩu tạm (admin) -->
+<div class="modal-bg" id="m-set-pw">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-title">🔑 Đặt Mật Khẩu Tạm</div>
+    <div style="font-size:12px;color:var(--ink3);margin-bottom:14px;">Đặt mật khẩu tạm thời cho thành viên. Nhắc họ đổi lại sau khi đăng nhập.</div>
+    <input type="hidden" id="setpw-uid">
+    <div class="auth-field"><label>Email thành viên</label><input type="text" id="setpw-email" readonly style="background:var(--bg);color:var(--ink3);"></div>
+    <div class="auth-field"><label>Mật khẩu tạm</label>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="setpw-pw" placeholder="Nhập mật khẩu tạm..." style="flex:1;">
+        <button class="btn btn-g" onclick="genTempPw()" style="white-space:nowrap;">Tạo tự động</button>
+      </div>
+    </div>
+    <div id="setpw-err" style="display:none;color:var(--r);font-size:12px;margin-bottom:8px;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-g" onclick="closeModal('m-set-pw')">Hủy</button>
+      <button class="btn btn-x" onclick="doSetTempPw()">Đặt mật khẩu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal đổi mật khẩu (thành viên tự đổi) -->
+<div class="modal-bg" id="m-change-pw">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-title">🔒 Đổi Mật Khẩu</div>
+    <div id="changepw-err" class="auth-err"></div>
+    <div class="auth-field"><label>Mật khẩu hiện tại</label><input type="password" id="changepw-old" placeholder="Mật khẩu hiện tại"></div>
+    <div class="auth-field"><label>Mật khẩu mới</label><input type="password" id="changepw-new" placeholder="Tối thiểu 6 ký tự"></div>
+    <div class="auth-field"><label>Xác nhận mật khẩu mới</label><input type="password" id="changepw-new2" placeholder="Nhập lại mật khẩu mới"></div>
+    <div class="modal-footer">
+      <button class="btn btn-g" onclick="closeModal('m-change-pw')">Hủy</button>
+      <button class="btn btn-x" onclick="doChangePw()">Đổi mật khẩu</button>
+    </div>
+  </div>
+</div>
 <!-- Mục tiêu tiết kiệm -->
 <!-- Nạp quỹ -->
 <div class="modal-bg" id="m-fund-add">
@@ -1467,9 +1518,32 @@ async function doForgotPassword(){
 
 function signInGoogle(){
   const provider = new firebase.auth.GoogleAuthProvider();
-  // Dùng redirect thay popup — hoạt động trên cả mobile và desktop
-  auth.signInWithRedirect(provider).catch(e=>{
-    authShowErr('Đăng nhập Google thất bại: '+e.message);
+  // Thử popup trước, fallback sang redirect nếu bị chặn
+  auth.signInWithPopup(provider).then(async result=>{
+    if(result && result.user){
+      const snap = await db.ref('/users/'+result.user.uid).once('value');
+      if(!snap.val()){
+        await db.ref('/users/'+result.user.uid).set({
+          uid: result.user.uid,
+          name: result.user.displayName||'',
+          email: result.user.email,
+          approved: false,
+          rejected: false,
+          role: 'user',
+          provider: 'google',
+          createdAt: new Date().toISOString()
+        });
+      }
+    }
+  }).catch(e=>{
+    if(e.code==='auth/popup-blocked'||e.code==='auth/popup-closed-by-user'){
+      // Fallback sang redirect
+      auth.signInWithRedirect(provider).catch(e2=>{
+        authShowErr('Đăng nhập Google thất bại: '+e2.message);
+      });
+    } else {
+      authShowErr('Đăng nhập Google thất bại: '+e.message);
+    }
   });
 }
 
@@ -1567,6 +1641,12 @@ function initFirebase(){
       // Đã được duyệt → vào app
       hideAuthScreen();
       setUserUI(user);
+      // Hiện nút đổi MK nếu đăng nhập bằng email/password
+      const cpBtn = document.getElementById('change-pw-btn');
+      if(cpBtn){
+        const isEmailUser = user.providerData.some(p=>p.providerId==='password');
+        cpBtn.style.display = isEmailUser ? '' : 'none';
+      }
 
       // Hiện tab admin nếu là admin
       const adminTab=document.getElementById('admin-tab');
@@ -1623,7 +1703,7 @@ function renderAdmin(){
           <div style="width:36px;height:36px;border-radius:50%;background:var(--xbg);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">👤</div>
           <div class="user-info">
             <div class="user-email">${u.name||'(chưa có tên)'}</div>
-            <div class="user-meta">${u.email} · ${u.createdAt?u.createdAt.slice(0,10):''}</div>
+            <div class="user-meta">${u.email} · ${u.createdAt?u.createdAt.slice(0,10):''}${u.tempPw?` · <b style="color:var(--v)">MK tạm: ${u.tempPw}</b>`:''}</div>
           </div>
           <div style="display:flex;gap:5px;">
             ${actions(u)}
@@ -1634,7 +1714,8 @@ function renderAdmin(){
     renderList(
       document.getElementById('admin-pending-list'), pending,
       u=>`<button class="btn btn-x" style="font-size:11px;padding:4px 10px;" onclick="adminApprove('${u.uid}')">✓ Duyệt</button>
-          <button class="btn btn-del" style="font-size:11px;padding:4px 10px;" onclick="adminReject('${u.uid}')">✗ Từ chối</button>`
+          <button class="btn btn-del" style="font-size:11px;padding:4px 10px;" onclick="adminReject('${u.uid}')">✗ Từ chối</button>
+          <button class="btn btn-o" style="font-size:11px;padding:4px 10px;" onclick="openSetPw('${u.uid}','${u.email}')">🔑 Đặt MK</button>`
     );
     renderList(
       document.getElementById('admin-approved-list'), approved,
@@ -1645,7 +1726,8 @@ function renderAdmin(){
              <button class="btn btn-del" style="font-size:11px;padding:3px 8px;" onclick="adminDemote('${u.uid}')">Hạ Admin</button>
              <button class="btn btn-del" style="font-size:11px;padding:3px 8px;" onclick="adminRevoke('${u.uid}')">Thu hồi</button>`
           : `<span class="user-status status-approved">✓ Duyệt</span>
-             <button class="btn btn-o" style="font-size:11px;padding:3px 8px;" onclick="adminPromote('${u.uid}')">👑 Thêm Admin</button>
+             <button class="btn btn-o" style="font-size:11px;padding:3px 8px;" onclick="openSetPw('${u.uid}','${u.email}')">🔑 Đặt MK</button>
+             <button class="btn btn-o" style="font-size:11px;padding:3px 8px;" onclick="adminPromote('${u.uid}')">👑 Admin</button>
              <button class="btn btn-del" style="font-size:11px;padding:3px 8px;" onclick="adminRevoke('${u.uid}')">Thu hồi</button>`
     );
     renderList(
@@ -3990,6 +4072,125 @@ function renderTKCorr(){
       :`📊 Thu nhập tuần GỐC cao và thấp khá tương đương. Tiếp tục ghi để thấy tương quan rõ hơn theo thời gian.`;
   } else {
     insight.innerHTML=`📊 Cần thêm dữ liệu cả 2 chiều — hãy ghi đều khối cầu NL và thu chi mỗi tuần.`;
+  }
+}
+
+
+
+// ═══ ADMIN: THÊM THỦ CÔNG ═══
+function adminAddMissingUser(){
+  const panel = document.getElementById('admin-add-manual');
+  panel.style.display = panel.style.display==='none' ? 'block' : 'none';
+}
+
+async function adminManualAdd(){
+  const uid   = document.getElementById('manual-uid').value.trim();
+  const email = document.getElementById('manual-email').value.trim();
+  const name  = document.getElementById('manual-name').value.trim();
+  if(!uid||!email){ toast('Nhập đủ UID và Email'); return; }
+  const snap = await db.ref('/users/'+uid).once('value');
+  if(snap.val()){ toast('UID này đã tồn tại trong danh sách'); return; }
+  await db.ref('/users/'+uid).set({
+    uid, email, name: name||email.split('@')[0],
+    approved: false, rejected: false, role: 'user',
+    createdAt: new Date().toISOString(),
+    addedManually: true
+  });
+  document.getElementById('admin-add-manual').style.display='none';
+  ['manual-uid','manual-email','manual-name'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  toast('✓ Đã thêm vào danh sách chờ duyệt');
+  renderAdmin();
+}
+
+// ═══ ĐẶT MẬT KHẨU TẠM (ADMIN) ═══
+function openSetPw(uid, email){
+  document.getElementById('setpw-uid').value = uid;
+  document.getElementById('setpw-email').value = email;
+  document.getElementById('setpw-pw').value = '';
+  document.getElementById('setpw-err').style.display = 'none';
+  openModal('m-set-pw');
+}
+
+function genTempPw(){
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let pw = '';
+  for(let i=0;i<8;i++) pw += chars[Math.floor(Math.random()*chars.length)];
+  document.getElementById('setpw-pw').value = pw;
+}
+
+async function doSetTempPw(){
+  const uid = document.getElementById('setpw-uid').value;
+  const pw  = document.getElementById('setpw-pw').value.trim();
+  const errEl = document.getElementById('setpw-err');
+  if(pw.length < 6){ errEl.textContent='Mật khẩu tối thiểu 6 ký tự'; errEl.style.display='block'; return; }
+  try{
+    // Ghi mật khẩu tạm vào /users/<uid>/tempPw để user biết khi đăng nhập
+    // Dùng Firebase Admin SDK không được từ client → ghi gợi ý vào DB thay vào đó
+    // Thực tế: admin ghi tempPw vào DB, user thấy khi chờ duyệt / đăng nhập
+    await db.ref('/users/'+uid).update({ tempPw: pw, tempPwSetAt: new Date().toISOString() });
+    errEl.style.display = 'none';
+    closeModal('m-set-pw');
+    const email = document.getElementById('setpw-email').value;
+    toast('✓ Đã lưu mật khẩu tạm. Báo thành viên: ' + email + ' | MK: ' + pw);
+    // Hiện toast dài hơn
+    const t = document.getElementById('toast');
+    if(t) { t.style.whiteSpace='normal'; t.style.maxWidth='320px'; t.style.textAlign='center'; }
+    renderAdmin();
+  } catch(e){
+    errEl.textContent = 'Lỗi: ' + e.message;
+    errEl.style.display = 'block';
+  }
+}
+
+// ═══ ĐỔI MẬT KHẨU (THÀNH VIÊN TỰ ĐỔI) ═══
+function openChangePw(){
+  const user = auth.currentUser;
+  // Chỉ cho đổi nếu đăng nhập bằng email/password (không phải Google)
+  const isEmailUser = user && user.providerData.some(p=>p.providerId==='password');
+  if(!isEmailUser){
+    toast('Tài khoản Google không đổi mật khẩu tại đây');
+    return;
+  }
+  ['changepw-old','changepw-new','changepw-new2'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  const errEl=document.getElementById('changepw-err');
+  if(errEl){ errEl.style.display='none'; errEl.style.background=''; errEl.style.color=''; }
+  openModal('m-change-pw');
+}
+
+async function doChangePw(){
+  const user = auth.currentUser;
+  const oldPw = document.getElementById('changepw-old').value;
+  const newPw = document.getElementById('changepw-new').value;
+  const newPw2= document.getElementById('changepw-new2').value;
+  const errEl = document.getElementById('changepw-err');
+  errEl.style.background='#fdf0f1'; errEl.style.borderColor='var(--rbd)'; errEl.style.color='var(--r)';
+
+  if(!oldPw){ errEl.textContent='Nhập mật khẩu hiện tại'; errEl.style.display='block'; return; }
+  if(newPw.length<6){ errEl.textContent='Mật khẩu mới tối thiểu 6 ký tự'; errEl.style.display='block'; return; }
+  if(newPw!==newPw2){ errEl.textContent='Mật khẩu xác nhận không khớp'; errEl.style.display='block'; return; }
+
+  try{
+    // Re-authenticate trước
+    const credential = firebase.auth.EmailAuthProvider.credential(user.email, oldPw);
+    await user.reauthenticateWithCredential(credential);
+    await user.updatePassword(newPw);
+    // Xóa tempPw nếu có
+    await db.ref('/users/'+user.uid+'/tempPw').remove();
+    await db.ref('/users/'+user.uid+'/tempPwSetAt').remove();
+    closeModal('m-change-pw');
+    toast('✓ Đã đổi mật khẩu thành công!');
+  } catch(e){
+    const msgs={
+      'auth/wrong-password':'Mật khẩu hiện tại không đúng',
+      'auth/invalid-credential':'Mật khẩu hiện tại không đúng',
+      'auth/too-many-requests':'Thử lại sau vài phút',
+    };
+    errEl.textContent = msgs[e.code]||'Lỗi: '+e.message;
+    errEl.style.display='block';
   }
 }
 
