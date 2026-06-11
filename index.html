@@ -69,7 +69,7 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14p
 .bal-pill{background:var(--xbg);border:1px solid var(--xbd);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500;color:var(--x);cursor:pointer;white-space:nowrap;}
 
 /* ── PAGES ── */
-.page{display:none;max-width:1400px;margin:0 auto;padding:20px 24px 60px;}
+.page{display:none;max-width:1100px;margin:0 auto;padding:20px 20px 60px;}
 .page.on{display:block;animation:up .16s ease;}
 @keyframes up{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 
@@ -85,15 +85,10 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14p
 /* ── 2-COL LAYOUT ── */
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 @media(max-width:700px){.two-col{grid-template-columns:1fr;}}
-/* Thống kê: 2 cột luôn bằng nhau */
-.tk-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
-@media(max-width:700px){.tk-2col{grid-template-columns:1fr;}}
 
 /* ── CARD ── */
 .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--rad);}
-.card-hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);}
-.card-hdr>*{flex-shrink:0;}
-.card-title{flex:1;font-size:13px;font-weight:600;}
+.card-hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);}
 .card-title{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px;}
 .card-actions{display:flex;gap:6px;}
 
@@ -452,9 +447,6 @@ textarea{resize:none;min-height:52px;}
       <div class="auth-field"><label>Email</label><input type="email" id="login-email" placeholder="email@gmail.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <div class="auth-field"><label>Mật khẩu</label><input type="password" id="login-pw" placeholder="Mật khẩu" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <button class="auth-btn auth-btn-main" onclick="doLogin()">Đăng nhập</button>
-      <div style="text-align:right;margin-top:6px;">
-        <button onclick="doForgotPassword()" style="background:none;border:none;font-size:11px;color:var(--ink3);cursor:pointer;text-decoration:underline;font-family:var(--sans);">Quên mật khẩu?</button>
-      </div>
       <div class="auth-divider">hoặc</div>
       <button class="auth-btn auth-btn-google" onclick="signInGoogle()">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" alt="">
@@ -980,82 +972,115 @@ textarea{resize:none;min-height:52px;}
 
 <!-- ═══ THỐNG KÊ ═══ -->
 <div id="tab-thong-ke" class="page">
-
-  <!-- Header -->
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
-    <div style="font-size:14px;font-weight:600;color:var(--ink);">📊 Thống Kê</div>
-    <div style="display:flex;align-items:center;gap:8px;">
+  <!-- Header + bộ chọn thời gian -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+    <div style="font-size:13px;font-weight:600;color:var(--ink);">📊 Thống Kê</div>
+    <div style="display:flex;align-items:center;gap:6px;">
       <span style="font-size:12px;color:var(--ink3);">Tháng:</span>
-      <input type="month" id="tk-month-picker" style="font-size:12px;padding:4px 8px;border:1px solid var(--bd2);border-radius:8px;background:var(--card);font-family:var(--sans);color:var(--ink);" onchange="onTKMonthChange(this.value)">
+      <input type="month" id="tk-month-picker"
+        style="font-size:12px;padding:4px 8px;border:1px solid var(--bd2);border-radius:8px;background:var(--card);font-family:var(--sans);color:var(--ink);"
+        onchange="onTKMonthChange(this.value)">
       <button class="btn btn-g" onclick="onTKMonthChange('')">Tháng này</button>
+      <span style="font-size:12px;color:var(--ink3);margin-left:6px;">Biểu đồ:</span>
+      <select id="tk-range" onchange="renderTK()" style="font-size:12px;padding:4px 8px;border:1px solid var(--bd2);border-radius:8px;background:var(--card);font-family:var(--sans);">
+        <option value="3">3 tháng</option>
+        <option value="6" selected>6 tháng</option>
+        <option value="9">9 tháng</option>
+        <option value="12">12 tháng</option>
+      </select>
     </div>
   </div>
 
-  <!-- ROW 1: Kế toán 2 cột -->
-  <div class="card" style="margin-bottom:16px;">
-    <div class="card-hdr">
-      <span class="card-title">📒 Kế Toán Tháng</span>
-      <span id="tk-month-lbl" style="font-size:11px;color:var(--ink3);"></span>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;">
-      <div style="border-right:2px solid var(--bd2);">
-        <div style="padding:8px 16px;background:var(--xbg);font-size:11px;font-weight:700;color:var(--x);letter-spacing:.5px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;">
-          <span>💚 THU VÀO</span><span id="tk-thu-total-lbl" style="font-family:var(--serif);font-size:15px;"></span>
-        </div>
-        <table style="width:100%;border-collapse:collapse;font-size:12px;"><tbody id="tk-kt-thu"></tbody><tfoot id="tk-kt-thu-foot"></tfoot></table>
-      </div>
-      <div>
-        <div style="padding:8px 16px;background:var(--bg);font-size:11px;font-weight:700;color:#1a6b5a;letter-spacing:.5px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;">
-          <span>🏷️ CHI RA</span><span id="tk-chi-total-lbl" style="font-family:var(--serif);font-size:15px;color:#1a6b5a;"></span>
-        </div>
-        <table style="width:100%;border-collapse:collapse;font-size:12px;"><tbody id="tk-kt-chi"></tbody><tfoot id="tk-kt-chi-foot"></tfoot></table>
-      </div>
-    </div>
-    <div id="tk-kt-summary" style="padding:10px 16px;border-top:2px solid var(--bd2);background:var(--bg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"></div>
-  </div>
-
-  <!-- ROW 2: Danh mục thu + chi (donut) -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
-    <div class="card">
-      <div class="card-hdr"><span class="card-title" id="tk-thu-title">💚 Thu Theo Danh Mục</span></div>
-      <div style="display:grid;grid-template-columns:160px 1fr;align-items:center;padding:8px 0;">
-        <div style="padding:8px 14px;"><div style="height:160px;position:relative;"><canvas id="chart-thu-cat"></canvas></div></div>
-        <div id="thu-cat-detail" style="padding:8px 14px 8px 0;font-size:12px;"></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-hdr"><span class="card-title" id="tk-chi-cat-title">🏷️ Chi Theo Danh Mục</span></div>
-      <div style="display:grid;grid-template-columns:160px 1fr;align-items:center;padding:8px 0;">
-        <div style="padding:8px 14px;"><div style="height:160px;position:relative;"><canvas id="chart-cat"></canvas></div></div>
-        <div id="chi-cat-detail" style="padding:8px 14px 8px 0;font-size:12px;"></div>
-      </div>
+  <!-- BLOCK 1: Kế toán tháng -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-hdr"><span class="card-title">📒 Kế Toán Tháng</span><span id="tk-month-lbl" style="font-size:11px;color:var(--ink3);"></span></div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="background:var(--bg);">
+            <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--ink3);font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bd);">Hạng mục</th>
+            <th style="padding:10px 16px;text-align:right;font-weight:600;color:var(--x);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--bd);">THU (+)</th>
+            <th style="padding:10px 16px;text-align:right;font-weight:600;color:var(--r);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--bd);">CHI (−)</th>
+          </tr>
+        </thead>
+        <tbody id="tk-kt-body"></tbody>
+        <tfoot id="tk-kt-foot"></tfoot>
+      </table>
     </div>
   </div>
 
-  <!-- ROW 3: NL tiền tháng -->
-  <div class="card" style="margin-bottom:16px;">
+  <!-- BLOCK 2: Năng lượng tiền tháng -->
+  <div class="card" style="margin-bottom:14px;">
     <div class="card-hdr"><span class="card-title">⚡ Năng Lượng Tiền Tháng</span></div>
     <div style="overflow-x:auto;">
       <table style="width:100%;border-collapse:collapse;font-size:13px;">
-        <thead><tr style="background:var(--bg);">
-          <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--ink3);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--bd);">Hạng mục</th>
-          <th style="padding:10px 16px;text-align:right;font-weight:600;color:var(--x);font-size:11px;border-bottom:1px solid var(--bd);">💚 Xanh (+)</th>
-          <th style="padding:10px 16px;text-align:right;font-weight:600;color:var(--r);font-size:11px;border-bottom:1px solid var(--bd);">❤️ Đỏ (−)</th>
-          <th style="padding:10px 16px;text-align:right;font-weight:600;color:#7c3aed;font-size:11px;border-bottom:1px solid var(--bd);">⚡ NL Ròng</th>
-        </tr></thead>
+        <thead>
+          <tr style="background:var(--bg);">
+            <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--ink3);font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bd);">Hạng mục</th>
+            <th style="padding:10px 16px;text-align:right;font-weight:600;color:var(--x);font-size:11px;border-bottom:1px solid var(--bd);">💚 Xanh (+)</th>
+            <th style="padding:10px 16px;text-align:right;font-weight:600;color:var(--r);font-size:11px;border-bottom:1px solid var(--bd);">❤️ Đỏ (−)</th>
+            <th style="padding:10px 16px;text-align:right;font-weight:600;color:#7c3aed;font-size:11px;border-bottom:1px solid var(--bd);">⚡ NL Ròng</th>
+          </tr>
+        </thead>
         <tbody id="tk-nl-body"></tbody>
         <tfoot id="tk-nl-foot"></tfoot>
       </table>
     </div>
   </div>
 
-  <!-- ROW 4: Biểu đồ thu chi & NL theo tháng -->
-  <div class="card" style="margin-bottom:16px;">
+  <!-- BLOCK 3: Biểu đồ thu chi + NL theo thời gian -->
+  <div class="two-col" style="margin-bottom:14px;">
+    <div class="card">
+      <div class="card-hdr"><span class="card-title" id="tk-chart-tc-title">📈 Thu Chi</span></div>
+      <div style="padding:14px;"><div class="chart-wrap"><canvas id="chart-tc6"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title" id="tk-chart-nl-title">⚡ Năng Lượng Tiền</span></div>
+      <div style="padding:14px;"><div class="chart-wrap"><canvas id="chart-nl6"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- BLOCK 4: Danh mục -->
+  <div class="two-col" style="margin-bottom:14px;">
+    <div class="card">
+      <div class="card-hdr"><span class="card-title" id="tk-thu-title">💚 Thu Theo Danh Mục</span></div>
+      <div style="display:grid;grid-template-columns:200px 1fr;gap:0;align-items:center;">
+        <div style="padding:14px;"><div style="height:180px;position:relative;"><canvas id="chart-thu-cat"></canvas></div></div>
+        <div id="thu-cat-detail" style="padding:14px;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">🏷️ Chi Theo Danh Mục</span></div>
+      <div style="padding:14px;"><div class="chart-wrap"><canvas id="chart-cat"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- BLOCK 5: Nợ, Cho vay, Tài sản -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-hdr"><span class="card-title">🏦 Bảng Cân Đối Tài Sản</span></div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="background:var(--bg);">
+            <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--ink3);font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bd);">Hạng mục</th>
+            <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--ink3);font-size:11px;border-bottom:1px solid var(--bd);">Chi tiết</th>
+            <th style="padding:10px 16px;text-align:right;font-weight:600;color:var(--ink3);font-size:11px;border-bottom:1px solid var(--bd);">Giá trị</th>
+            <th style="padding:10px 16px;text-align:right;font-weight:600;color:var(--ink3);font-size:11px;border-bottom:1px solid var(--bd);">NL</th>
+          </tr>
+        </thead>
+        <tbody id="tk-balance-body"></tbody>
+        <tfoot id="tk-balance-foot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- BLOCK 6: Quỹ Bảo An -->
+  <div class="card" style="margin-bottom:14px;">
     <div class="card-hdr">
-      <span class="card-title">📈 Biểu Đồ Thu Chi & Năng Lượng</span>
+      <span class="card-title">🛡️ Quỹ Bảo An</span>
       <div style="display:flex;align-items:center;gap:6px;">
         <span style="font-size:11px;color:var(--ink3);">Xem theo:</span>
-        <select id="tk-range" onchange="renderTKCharts()" style="font-size:11px;padding:3px 8px;border:1px solid var(--bd2);border-radius:6px;background:var(--card);font-family:var(--sans);">
+        <select id="tk-fund-range" onchange="renderTKFundCharts()" style="font-size:11px;padding:3px 8px;border:1px solid var(--bd2);border-radius:6px;background:var(--card);font-family:var(--sans);">
           <option value="3">3 tháng</option>
           <option value="6" selected>6 tháng</option>
           <option value="9">9 tháng</option>
@@ -1063,106 +1088,74 @@ textarea{resize:none;min-height:52px;}
         </select>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px;">
+    <!-- Tổng quỹ -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--bd);" id="tk-fund-summary"></div>
+    <!-- Biểu đồ -->
+    <div class="two-col" style="padding:14px;gap:12px;">
       <div>
-        <div style="font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;" id="tk-chart-tc-title">Thu Chi</div>
-        <div class="chart-wrap"><canvas id="chart-tc6"></canvas></div>
+        <div style="font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Số dư tích lũy (tr.đ)</div>
+        <div class="chart-wrap"><canvas id="chart-fund-bal"></canvas></div>
       </div>
       <div>
-        <div style="font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;" id="tk-chart-nl-title">Năng Lượng Tiền</div>
-        <div class="chart-wrap"><canvas id="chart-nl6"></canvas></div>
+        <div style="font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Nạp / Rút từng tháng (tr.đ)</div>
+        <div class="chart-wrap"><canvas id="chart-fund-flow"></canvas></div>
       </div>
     </div>
   </div>
 
-  <!-- ROW 5: Bảng cân đối + Quỹ bảo an -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
-    <div class="card">
-      <div class="card-hdr"><span class="card-title">🏦 Bảng Cân Đối Tài Sản</span></div>
-      <div style="overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;font-size:12px;">
-          <thead><tr style="background:var(--bg);">
-            <th style="padding:8px 12px;text-align:left;font-weight:600;color:var(--ink3);font-size:10px;text-transform:uppercase;border-bottom:1px solid var(--bd);">Hạng mục</th>
-            <th style="padding:8px 12px;text-align:left;font-weight:600;color:var(--ink3);font-size:10px;border-bottom:1px solid var(--bd);">Chi tiết</th>
-            <th style="padding:8px 12px;text-align:right;font-weight:600;color:var(--ink3);font-size:10px;border-bottom:1px solid var(--bd);">Giá trị</th>
-            <th style="padding:8px 12px;text-align:right;font-weight:600;color:var(--ink3);font-size:10px;border-bottom:1px solid var(--bd);">NL</th>
-          </tr></thead>
-          <tbody id="tk-balance-body"></tbody>
-          <tfoot id="tk-balance-foot"></tfoot>
-        </table>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-title">🛡️ Quỹ Bảo An</span>
-        <div style="display:flex;align-items:center;gap:5px;">
-          <span style="font-size:11px;color:var(--ink3);">Xem:</span>
-          <select id="tk-fund-range" onchange="renderTKFundCharts()" style="font-size:11px;padding:3px 7px;border:1px solid var(--bd2);border-radius:6px;background:var(--card);font-family:var(--sans);">
-            <option value="3">3 tháng</option>
-            <option value="6" selected>6 tháng</option>
-            <option value="9">9 tháng</option>
-            <option value="12">12 tháng</option>
-          </select>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--bd);" id="tk-fund-summary"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;">
-        <div>
-          <div style="font-size:10px;font-weight:600;color:var(--ink3);margin-bottom:6px;text-transform:uppercase;">Số dư tích lũy</div>
-          <div class="chart-wrap"><canvas id="chart-fund-bal"></canvas></div>
-        </div>
-        <div>
-          <div style="font-size:10px;font-weight:600;color:var(--ink3);margin-bottom:6px;text-transform:uppercase;">Nạp / Rút tháng</div>
-          <div class="chart-wrap"><canvas id="chart-fund-flow"></canvas></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ROW 6: Xu hướng tài sản + Tương quan NL -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-title" style="flex:1;">📉 Xu Hướng Nợ · Cho Vay · Tài Sản</span>
-        <select id="tk-nts-range" onchange="renderTKNtsCharts()" style="font-size:11px;padding:3px 7px;border:1px solid var(--bd2);border-radius:6px;background:var(--card);font-family:var(--sans);flex-shrink:0;width:auto;">
-          <option value="3">3 tháng</option>
-          <option value="6" selected>6 tháng</option>
-          <option value="9">9 tháng</option>
-          <option value="12">12 tháng</option>
-        </select>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--bd);" id="tk-nts-summary"></div>
-      <div style="padding:12px;">
-        <div class="chart-wrap"><canvas id="chart-nts-trend"></canvas></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-title" style="flex:1;">🔗 Tương Quan NL ↔ Dòng Tiền</span>
-        <select id="tk-corr-range" onchange="renderTKCorr()" style="font-size:11px;padding:3px 7px;border:1px solid var(--bd2);border-radius:6px;background:var(--card);font-family:var(--sans);flex-shrink:0;width:auto;">
+  <!-- BLOCK 8: Tương quan NL ↔ Dòng tiền -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-hdr">
+      <span class="card-title">🔗 Tương Quan NL ↔ Dòng Tiền</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:11px;color:var(--ink3);">Xem theo:</span>
+        <select id="tk-corr-range" onchange="renderTKCorr()" style="font-size:11px;padding:3px 8px;border:1px solid var(--bd2);border-radius:6px;background:var(--card);font-family:var(--sans);">
           <option value="4">4 tuần</option>
           <option value="8" selected>8 tuần</option>
           <option value="12">12 tuần</option>
         </select>
       </div>
-      <div id="tk-corr-insight" style="padding:8px 14px;border-bottom:1px solid var(--bd);background:var(--xbg);font-size:12px;display:none;"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;">
-        <div>
-          <div style="font-size:10px;font-weight:600;color:var(--ink3);margin-bottom:6px;text-transform:uppercase;">🟢 GỐC + 🌿 NHÁNH vs Thu vào</div>
-          <div class="chart-wrap"><canvas id="chart-corr-g"></canvas></div>
-        </div>
-        <div>
-          <div style="font-size:10px;font-weight:600;color:var(--ink3);margin-bottom:6px;text-transform:uppercase;">🔴 ĐỘC vs Chi NL Đỏ</div>
-          <div class="chart-wrap"><canvas id="chart-corr-d"></canvas></div>
-        </div>
+    </div>
+    <!-- Insight tóm tắt -->
+    <div id="tk-corr-insight" style="padding:10px 16px;border-bottom:1px solid var(--bd);background:var(--xbg);font-size:12px;display:none;"></div>
+    <!-- 2 biểu đồ song song -->
+    <div class="two-col" style="padding:14px;gap:12px;">
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">% NL Gốc vs Thu vào (đ)</div>
+        <div class="chart-wrap"><canvas id="chart-corr-g"></canvas></div>
       </div>
-      <div style="overflow-x:auto;border-top:1px solid var(--bd);">
-        <table style="width:100%;border-collapse:collapse;font-size:11px;" id="tk-corr-table"></table>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">% NL Độc vs Chi ra NL Đỏ (đ)</div>
+        <div class="chart-wrap"><canvas id="chart-corr-d"></canvas></div>
       </div>
     </div>
+    <!-- Bảng tóm tắt theo tuần -->
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:11px;" id="tk-corr-table"></table>
+    </div>
   </div>
-
 </div>
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-hdr">
+      <span class="card-title">📉 Xu Hướng Nợ · Cho Vay · Tài Sản</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:11px;color:var(--ink3);">Xem theo:</span>
+        <select id="tk-nts-range" onchange="renderTKNtsCharts()" style="font-size:11px;padding:3px 8px;border:1px solid var(--bd2);border-radius:6px;background:var(--card);font-family:var(--sans);">
+          <option value="3">3 tháng</option>
+          <option value="6" selected>6 tháng</option>
+          <option value="9">9 tháng</option>
+          <option value="12">12 tháng</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--bd);" id="tk-nts-summary"></div>
+    <div style="padding:14px;">
+      <div style="font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Tài sản · Cho vay · Nợ theo tháng (tr.đ)</div>
+      <div class="chart-wrap"><canvas id="chart-nts-trend"></canvas></div>
+    </div>
+  </div>
+</div>
+
 <!-- ═══ ADMIN TAB ═══ -->
 <div id="tab-admin" class="page">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
@@ -1334,8 +1327,6 @@ const DEF_CATS={
 
 let curMonth=new Date().toISOString().slice(0,7);
 let tkMonth=new Date().toISOString().slice(0,7); // Thống Kê dùng tháng riêng
-// Cache cho renderTKCharts dùng
-let _tkThuM=[], _tkChiM=[], _tkLbl='';
 let D={thu:[],chi:[],no:[],vaytoi:[],ts:[],budgets:[],goals:[],savingGoals:[],funds:[],recurring:[],accounts:[{id:1,name:'Tiền mặt',bal:0,type:'cash'},{id:2,name:'Ngân hàng',bal:0,type:'bank'}],nsPlan:{}};
 const CH={};
 
@@ -1419,20 +1410,7 @@ async function doLogin(){
   }
 }
 
-async function doForgotPassword(){
-  const email = document.getElementById('login-email')?.value.trim();
-  if(!email){ authShowErr('Nhập email trước rồi bấm Quên mật khẩu'); return; }
-  try{
-    await auth.sendPasswordResetEmail(email);
-    document.getElementById('auth-err').style.display='none';
-    // Hiện thông báo thành công
-    const el=document.getElementById('auth-err');
-    if(el){ el.style.background='#eaf7f0'; el.style.borderColor='var(--xbd)'; el.style.color='var(--x)'; el.textContent='✓ Đã gửi email đặt lại mật khẩu. Kiểm tra hộp thư!'; el.style.display='block'; }
-  } catch(e){
-    const msgs={'auth/user-not-found':'Email chưa đăng ký','auth/invalid-email':'Email không hợp lệ'};
-    authShowErr(msgs[e.code]||'Lỗi: '+e.message);
-  }
-}
+// ═══ ĐĂNG KÝ ═══
 async function doRegister(){
   const name=document.getElementById('reg-name')?.value.trim();
   const email=document.getElementById('reg-email')?.value.trim();
@@ -1446,13 +1424,16 @@ async function doRegister(){
     const cred=await auth.createUserWithEmailAndPassword(email, pw);
     await cred.user.updateProfile({displayName: name});
     // Lưu user profile vào Firebase, trạng thái chờ duyệt
+    const now=new Date().toISOString();
     await db.ref('/users/'+cred.user.uid).set({
       uid: cred.user.uid,
       name, email,
       approved: false,
       rejected: false,
       role: 'user',
-      createdAt: new Date().toISOString()
+      createdAt: now,
+      registeredAt: now,
+      notified: false   // admin chưa xem
     });
     toast('Đăng ký thành công! Chờ admin duyệt.');
   } catch(e){
@@ -1463,26 +1444,9 @@ async function doRegister(){
 
 function signInGoogle(){
   const provider = new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(provider).then(async result=>{
-    if(result && result.user){
-      const snap = await db.ref('/users/'+result.user.uid).once('value');
-      if(!snap.val()){
-        await db.ref('/users/'+result.user.uid).set({
-          uid: result.user.uid,
-          name: result.user.displayName||'',
-          email: result.user.email,
-          approved: false, rejected: false, role: 'user',
-          provider: 'google', createdAt: new Date().toISOString()
-        });
-      }
-    }
-  }).catch(e=>{
-    // Nếu popup bị chặn → thử redirect
-    if(e.code==='auth/popup-blocked'||e.code==='auth/popup-closed-by-user'){
-      auth.signInWithRedirect(provider).catch(e2=>authShowErr('Lỗi: '+e2.message));
-    } else {
-      authShowErr('Lỗi: '+e.message);
-    }
+  // Dùng redirect thay popup — hoạt động trên cả mobile và desktop
+  auth.signInWithRedirect(provider).catch(e=>{
+    authShowErr('Đăng nhập Google thất bại: '+e.message);
   });
 }
 
@@ -1511,22 +1475,22 @@ function startDataListener(uid){
   });
 }
 
-async function initFirebase(){
+function initFirebase(){
   try {
     if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     db = firebase.database();
     auth = firebase.auth();
 
-    // Bắt kết quả redirect (mobile)
-    try {
-      const result = await auth.getRedirectResult();
+    // Xử lý kết quả sau khi redirect từ Google về
+    auth.getRedirectResult().then(async result=>{
       if(result && result.user){
-        const snap = await db.ref('/users/'+result.user.uid).once('value');
+        const cred=result;
+        const snap=await db.ref('/users/'+cred.user.uid).once('value');
         if(!snap.val()){
-          await db.ref('/users/'+result.user.uid).set({
-            uid: result.user.uid,
-            name: result.user.displayName||'',
-            email: result.user.email,
+          await db.ref('/users/'+cred.user.uid).set({
+            uid: cred.user.uid,
+            name: cred.user.displayName||'',
+            email: cred.user.email,
             approved: false,
             rejected: false,
             role: 'user',
@@ -1535,11 +1499,9 @@ async function initFirebase(){
           });
         }
       }
-    } catch(e){ console.error('getRedirectResult error:', e.code, e.message); }
+    }).catch(e=>console.error('Redirect result error:',e));
 
-    auth.onAuthStateChanged(async user => {
-      console.log('onAuthStateChanged fired, user:', user ? user.email : 'null');
-      if(!user){
+    auth.onAuthStateChanged(async user => {      if(!user){
         currentUid = null;
         setUserUI(null);
         showAuthScreen('main');
@@ -1586,6 +1548,19 @@ async function initFirebase(){
       // Hiện tab admin nếu là admin
       const adminTab=document.getElementById('admin-tab');
       if(adminTab) adminTab.style.display=userData.role==='admin'?'':'none';
+
+      // Real-time listener: badge số tài khoản chờ duyệt cho admin
+      if(userData.role==='admin'){
+        db.ref('/users').on('value', usersSnap=>{
+          const allUsers=usersSnap.val()||{};
+          const pendingCount=Object.values(allUsers).filter(u=>!u.approved&&!u.rejected).length;
+          const pCount=document.getElementById('pending-count');
+          if(pCount){
+            pCount.textContent=pendingCount?`🔔 ${pendingCount} chờ duyệt`:'';
+            pCount.style.color=pendingCount?'var(--r)':'';
+          }
+        });
+      }
 
       // Load data
       try{
@@ -1659,14 +1634,14 @@ function renderAdmin(){
 }
 
 async function adminApprove(uid){
-  await db.ref('/users/'+uid).update({approved:true, rejected:false});
+  await db.ref('/users/'+uid).update({approved:true, rejected:false, notified:true});
   toast('Đã duyệt tài khoản ✓');
   renderAdmin();
 }
 
 async function adminReject(uid){
   if(!confirm('Từ chối tài khoản này?')) return;
-  await db.ref('/users/'+uid).update({approved:false, rejected:true});
+  await db.ref('/users/'+uid).update({approved:false, rejected:true, notified:true});
   toast('Đã từ chối ✓');
   renderAdmin();
 }
@@ -2017,51 +1992,14 @@ function renderAccModal(){
   if(!el)return;
   if(!D.accounts.length){el.innerHTML='<div class="empty">Chưa có tài khoản nào</div>';return;}
   const typeL={bank:'Ngân hàng',wallet:'Ví điện tử',cash:'Tiền mặt',invest:'Đầu tư'};
-  el.innerHTML=D.accounts.map(a=>{
-    // Tính thu/chi đã ghi theo tài khoản này
-    const thu=D.thu.filter(x=>String(x.accId)===String(a.id)).reduce((s,x)=>s+x.amt,0);
-    const chi=D.chi.filter(x=>String(x.accId)===String(a.id)).reduce((s,x)=>s+x.amt,0);
-    const txCount=D.thu.filter(x=>String(x.accId)===String(a.id)).length + D.chi.filter(x=>String(x.accId)===String(a.id)).length;
-    return`<div style="padding:10px 0;border-bottom:1px solid var(--bd);">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <div>
-          <div style="font-size:13px;font-weight:600;">${a.name} <span style="font-size:10px;color:var(--ink3);font-weight:400;">${typeL[a.type]||a.type}</span></div>
-          <div style="font-size:10px;color:var(--ink3);margin-top:1px;">${txCount} giao dịch · Thu: +${fmt(thu)} · Chi: -${fmt(chi)}</div>
-        </div>
-        <div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--x);">${fmt(a.bal)}</div>
+  el.innerHTML=D.accounts.map(a=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);">
+      <div><div style="font-size:13px;font-weight:500;">${a.name}</div><div style="font-size:11px;color:var(--ink3)">${typeL[a.type]||a.type}</div></div>
+      <div style="text-align:right;">
+        <div style="font-family:var(--serif);font-size:16px;font-weight:600;color:var(--x)">${fmt(a.bal)}</div>
+        <button class="btn btn-del" style="margin-top:3px;" onclick="delAccount(${a.id})">Xóa</button>
       </div>
-      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-        <input type="number" id="acc-edit-${a.id}" value="${a.bal}" placeholder="Số dư thực tế"
-          style="width:140px;font-size:12px;padding:3px 8px;border:1px solid var(--bd2);border-radius:6px;">
-        <button class="btn btn-o" style="font-size:11px;padding:3px 10px;" onclick="setAccBal(${a.id})">✏️ Cập nhật</button>
-        <button class="btn btn-g" style="font-size:11px;padding:3px 10px;" onclick="recalcAccBal(${a.id})">🔄 Tính lại từ GD</button>
-        <button class="btn btn-del" style="font-size:11px;padding:3px 8px;" onclick="delAccount(${a.id})">Xóa</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function setAccBal(id){
-  const val=parseFloat(document.getElementById('acc-edit-'+id)?.value)||0;
-  const acc=D.accounts.find(a=>a.id===id);
-  if(!acc) return;
-  acc.bal=val;
-  save(); renderAccModal(); updateHdrBal();
-  toast('Đã cập nhật số dư ✓');
-}
-
-function recalcAccBal(id){
-  const acc=D.accounts.find(a=>a.id===id);
-  if(!acc) return;
-  const newBal=prompt(`Nhập số dư GỐC (số tiền lúc bắt đầu dùng app, trước khi ghi giao dịch):`, acc.baseBal||0);
-  if(newBal===null) return;
-  const base=parseFloat(newBal)||0;
-  acc.baseBal=base;
-  const thu=D.thu.filter(x=>String(x.accId)===String(id)).reduce((s,x)=>s+x.amt,0);
-  const chi=D.chi.filter(x=>String(x.accId)===String(id)).reduce((s,x)=>s+x.amt,0);
-  acc.bal=base+thu-chi;
-  save(); renderAccModal(); updateHdrBal();
-  toast(`Số dư tính lại: ${fmt(acc.bal)} (gốc ${fmt(base)} + thu ${fmt(thu)} - chi ${fmt(chi)}) ✓`);
+    </div>`).join('');
 }
 
 function delAccount(id){D.accounts=D.accounts.filter(a=>a.id!==id);save();renderAccModal();updateHdrBal();populateSelects();}
@@ -2475,16 +2413,13 @@ function renderTC(){
     const el=document.getElementById(tbody);if(!el)return;
     if(!rows.length){el.innerHTML=`<tr><td colspan="6"><div class="empty">Chưa có dữ liệu tháng này</div></td></tr>`;return;}
     el.innerHTML=rows.map(r=>{
-      const nlC={'xanh':'#2d6a4f','vang':'#8a6200','do':'#8b1e2d'};
-      const nlE={'xanh':'💚','vang':'💛','do':'❤️'};
+      const cls='ain';
       return`<tr>
         <td class="col-dot">${nlDot(r.nl)}</td>
         <td><div style="font-size:12px;font-weight:500">${r.desc}</div></td>
         <td>${catChip(r.cat)}</td>
         <td style="color:var(--ink3);font-size:11px">${r.date}</td>
-        <td class="amt ain" style="white-space:nowrap;">
-          <span style="font-size:11px;margin-right:3px;">${nlE[r.nl]||'💛'}</span>+${fmt(r.amt)}
-        </td>
+        <td class="amt ${cls}">+${fmt(r.amt)}</td>
         <td><button class="exp-btn" onclick="expToggle(this,'exp-${type}-${r.id}')">▾</button></td>
       </tr>
       <tr id="exp-${type}-${r.id}"><td colspan="6" style="padding:0">
@@ -2543,19 +2478,16 @@ function renderTC(){
 
       // Các giao dịch trong ngày
       dayRows.forEach(r=>{
-        const nlBg={'xanh':'var(--xbg)','vang':'var(--vbg)','do':'var(--rbg)'};
         const nlColors={'xanh':'#2d6a4f','vang':'#8a6200','do':'#8b1e2d'};
-        const nlE={'xanh':'💚','vang':'💛','do':'❤️'};
+        const nlBg={'xanh':'var(--xbg)','vang':'var(--vbg)','do':'var(--rbg)'};
         html+=`<tr style="border-left:3px solid ${nlColors[r.nl]||'#ccc'};">
           <td class="col-dot" style="padding-left:4px;">
-            <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:${nlBg[r.nl]||'var(--bg)'};font-size:11px;">${nlE[r.nl]||'💛'}</span>
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:${nlBg[r.nl]||'var(--bg)'};font-size:11px;">${r.nl==='xanh'?'💚':r.nl==='do'?'❤️':'💛'}</span>
           </td>
           <td><div style="font-size:12px;font-weight:500">${r.desc}</div></td>
           <td>${catChip(r.cat)}</td>
           <td style="color:var(--ink3);font-size:11px;"></td>
-          <td style="text-align:right;font-weight:500;color:#1a6b5a;white-space:nowrap;font-size:12px;">
-            <span style="font-size:11px;margin-right:2px;">${nlE[r.nl]||'💛'}</span>−${fmt(r.amt)}
-          </td>
+          <td class="amt aout">−${fmt(r.amt)}</td>
           <td><button class="exp-btn" onclick="expToggle(this,'exp-${type}-${r.id}')">▾</button></td>
         </tr>
         <tr id="exp-${type}-${r.id}"><td colspan="6" style="padding:0">
@@ -3052,9 +2984,6 @@ function onTKMonthChange(val){
   renderTK();
 }
 
-// Helper NL sum - dùng chung cho nhiều hàm
-function nlSum(arr, color){ return arr.filter(x=>x.nl===color).reduce((a,x)=>a+x.amt,0); }
-
 function renderTK(){
   const picker = document.getElementById('tk-month-picker');
   if(picker && !picker.value) picker.value = tkMonth;
@@ -3068,64 +2997,42 @@ function renderTK(){
   if(lblEl) lblEl.textContent = tkLbl;
 
   // ── Helpers NL ──
-  // nlSum defined globally above
+  const nlSum = (arr, color) => arr.filter(x=>x.nl===color).reduce((a,x)=>a+x.amt, 0);
 
-  // ── BLOCK 1: Kế toán 2 cột ──
-  const thuT = thuM.reduce((a,x)=>a+x.amt,0);
-  const chiT = chiM.reduce((a,x)=>a+x.amt,0);
+  // ── BLOCK 1: Kế toán ──
+  const thuT = thuM.reduce((a,x)=>a+x.amt, 0);
+  const chiT = chiM.reduce((a,x)=>a+x.amt, 0);
   const conlai = thuT - chiT;
-  const savingsRate = thuT ? Math.round((thuT-chiT)/thuT*100) : 0;
-  const thuCatsAll=[...new Set(thuM.map(x=>x.cat||'Khác'))];
-  const chiCatsAll=[...new Set(chiM.map(x=>x.cat||'Khác'))];
 
-  const mkKtRows=(cats,arr,total,bodyId,footId,sign,color,totalLblId)=>{
-    const body=document.getElementById(bodyId);
-    const foot=document.getElementById(footId);
-    const tlbl=document.getElementById(totalLblId);
-    if(tlbl) tlbl.textContent=fmt(total);
-    if(!body) return;
-    if(!cats.length){
-      body.innerHTML=`<tr><td colspan="3" style="padding:12px 14px;color:var(--ink3);font-size:12px;">Chưa có dữ liệu</td></tr>`;
-      if(foot) foot.innerHTML='';
-      return;
+  // Kế toán theo danh mục thu
+  const thuCats = [...new Set(thuM.map(x=>x.cat||'Khác'))];
+  const chiCats  = [...new Set(chiM.map(x=>x.cat||'Khác'))];
+  const allCats  = [...new Set([...thuCats,...chiCats])];
+
+  const ktBody = document.getElementById('tk-kt-body');
+  const ktFoot = document.getElementById('tk-kt-foot');
+  if(ktBody){
+    if(!allCats.length){
+      ktBody.innerHTML = `<tr><td colspan="3" style="padding:16px;text-align:center;color:var(--ink3);font-size:12px;">Chưa có dữ liệu tháng này</td></tr>`;
+    } else {
+      ktBody.innerHTML = allCats.map(cat=>{
+        const thuC = thuM.filter(x=>(x.cat||'Khác')===cat).reduce((a,x)=>a+x.amt,0);
+        const chiC  = chiM.filter(x=>(x.cat||'Khác')===cat).reduce((a,x)=>a+x.amt,0);
+        return `<tr class="tk-tr">
+          <td style="font-size:13px;">${cat}</td>
+          <td style="text-align:right;">${thuC?`<span class="tk-num tk-pos">+${fmt(thuC)}</span>`:'<span class="tk-neu">–</span>'}</td>
+          <td style="text-align:right;">${chiC?`<span class="tk-num tk-neg">−${fmt(chiC)}</span>`:'<span class="tk-neu">–</span>'}</td>
+        </tr>`;
+      }).join('');
     }
-    // Sắp xếp theo giá trị giảm dần
-    const sorted=cats.map(cat=>{
-      const amt=arr.filter(x=>(x.cat||'Khác')===cat).reduce((a,x)=>a+x.amt,0);
-      return{cat,amt};
-    }).sort((a,b)=>b.amt-a.amt);
-
-    body.innerHTML=sorted.map(({cat,amt})=>{
-      const pct=total?Math.round(amt/total*100):0;
-      return`<tr class="tk-tr">
-        <td style="padding:8px 14px;font-size:12px;">${cat}</td>
-        <td style="padding:8px 8px;width:80px;">
-          <div style="height:5px;background:var(--bd);border-radius:3px;overflow:hidden;">
-            <div style="height:100%;background:${color};border-radius:3px;width:${pct}%;"></div>
-          </div>
-        </td>
-        <td style="padding:8px 14px;text-align:right;font-size:12px;font-weight:600;color:${color};">
-          ${sign}${fmt(amt)}<div style="font-size:10px;font-weight:400;color:var(--ink3);">${pct}%</div>
-        </td>
-      </tr>`;
-    }).join('');
-
-    if(foot) foot.innerHTML=`<tr style="background:var(--bg);">
-      <td colspan="2" style="padding:9px 14px;font-size:11px;font-weight:600;color:var(--ink3);">Tổng · ${arr.length} giao dịch</td>
-      <td style="padding:9px 14px;text-align:right;font-family:var(--serif);font-size:15px;font-weight:700;color:${color};">${sign}${fmt(total)}</td>
+  }
+  if(ktFoot){
+    ktFoot.innerHTML = `<tr class="tk-foot">
+      <td style="font-size:12px;color:var(--ink3);">Tổng · Còn lại: <span class="tk-num ${conlai>=0?'tk-pos':'tk-neg'}">${conlai>=0?'+':''}${fmt(conlai)}</span></td>
+      <td style="text-align:right;"><span class="tk-num tk-pos">+${fmt(thuT)}</span><div class="tk-sub">${thuM.length} giao dịch</div></td>
+      <td style="text-align:right;"><span class="tk-num tk-neg">−${fmt(chiT)}</span><div class="tk-sub">${chiM.length} giao dịch</div></td>
     </tr>`;
-  };
-
-  mkKtRows(thuCatsAll,thuM,thuT,'tk-kt-thu','tk-kt-thu-foot','+','#2d6a4f','tk-thu-total-lbl');
-  mkKtRows(chiCatsAll,chiM,chiT,'tk-kt-chi','tk-kt-chi-foot','−','#1a6b5a','tk-chi-total-lbl');
-
-  // Tổng kết chung
-  const sumEl=document.getElementById('tk-kt-summary');
-  if(sumEl) sumEl.innerHTML=`
-    <div style="font-size:12px;color:var(--ink3);">Còn lại tháng này</div>
-    <div style="font-family:var(--serif);font-size:22px;font-weight:700;color:${conlai>=0?'var(--x)':'var(--r)'};">${conlai>=0?'+':''}${fmt(conlai)}</div>
-    <div style="font-size:12px;color:#7c3aed;font-weight:600;">Tỷ lệ tiết kiệm: ${savingsRate}%</div>
-    <div style="font-size:11px;color:var(--ink3);">${thuM.length} khoản thu · ${chiM.length} khoản chi</div>`;
+  }
 
   // ── BLOCK 2: Năng lượng ──
   const thuX = nlSum(thuM,'xanh'), thuD = nlSum(thuM,'do');
@@ -3157,21 +3064,13 @@ function renderTK(){
     </tr>`;
   }
 
-  // Cache cho renderTKCharts
-  _tkThuM=thuM; _tkChiM=chiM; _tkLbl=tkLbl;
-
-  // ── BLOCK 3: gọi hàm riêng ──
-  renderTKCharts();
-}
-
-function renderTKCharts(){
-  const range = parseInt(document.getElementById('tk-range')?.value || '6');
+  // ── BLOCK 3: Biểu đồ theo range ──
   const months=[], inD=[], outD=[], nlXD=[], nlDD=[];
-
   for(let i=range-1; i>=0; i--){
     const d=new Date(); d.setMonth(d.getMonth()-i);
     const m=d.toISOString().slice(0,7);
-    months.push(`${d.getMonth()+1}/${String(d.getFullYear()).slice(2)}`);
+    const lbl=`${d.getMonth()+1}/${String(d.getFullYear()).slice(2)}`;
+    months.push(lbl);
     const tArr=D.thu.filter(x=>x.date?.startsWith(m));
     const cArr=D.chi.filter(x=>x.date?.startsWith(m));
     inD.push(Math.round(tArr.reduce((a,x)=>a+x.amt,0)));
@@ -3182,28 +3081,28 @@ function renderTKCharts(){
     nlDD.push(Math.round(tdV+cdV));
   }
 
-  const rangeTitle=`${range} Tháng Gần Nhất`;
-  const tcTitle=document.getElementById('tk-chart-tc-title');
-  const nlTitle=document.getElementById('tk-chart-nl-title');
-  if(tcTitle) tcTitle.textContent=`Thu Chi – ${rangeTitle}`;
-  if(nlTitle) nlTitle.textContent=`Năng Lượng – ${rangeTitle}`;
+  const rangeTitle = range===6?'6 Tháng Gần Nhất':'12 Tháng Gần Nhất';
+  const tcTitle = document.getElementById('tk-chart-tc-title');
+  const nlTitle = document.getElementById('tk-chart-nl-title');
+  if(tcTitle) tcTitle.textContent = `📈 Thu Chi – ${rangeTitle}`;
+  if(nlTitle) nlTitle.textContent = `⚡ Năng Lượng – ${rangeTitle}`;
 
-  mkChart('chart-tc6','bar',{labels:months,datasets:[
+  mkChart('chart-tc6','bar',{labels:months, datasets:[
     {label:'Thu',data:inD,backgroundColor:'rgba(45,106,79,.7)',borderRadius:4},
     {label:'Chi',data:outD,backgroundColor:'rgba(139,30,45,.55)',borderRadius:4}
   ]},{scales:{x:{ticks:{autoSkip:false,font:{size:10}}},y:{beginAtZero:true}}});
 
-  mkChart('chart-nl6','bar',{labels:months,datasets:[
+  mkChart('chart-nl6','bar',{labels:months, datasets:[
     {label:'NL Xanh',data:nlXD,backgroundColor:'rgba(45,106,79,.7)',borderRadius:4},
     {label:'NL Đỏ', data:nlDD,backgroundColor:'rgba(139,30,45,.55)',borderRadius:4}
   ]},{scales:{x:{ticks:{autoSkip:false,font:{size:10}}},y:{beginAtZero:true}}});
 
-  // ── BLOCK 4: Danh mục theo tháng đang chọn ──
-  const thuCatsU=[...new Set(_tkThuM.map(x=>x.cat||'Khác'))];
-  const thuCatAmts=thuCatsU.map(c=>_tkThuM.filter(x=>(x.cat||'Khác')===c).reduce((a,x)=>a+x.amt,0));
+  // ── BLOCK 4: Danh mục thu (donut) ──
+  const thuCatsU=[...new Set(thuM.map(x=>x.cat||'Khác'))];
+  const thuCatAmts=thuCatsU.map(c=>thuM.filter(x=>(x.cat||'Khác')===c).reduce((a,x)=>a+x.amt,0));
   const thuCatCols=thuCatsU.map((_,i)=>`hsl(${[160,190,130,100,220,60,170][i%7]},45%,42%)`);
   const thuTitleEl=document.getElementById('tk-thu-title');
-  if(thuTitleEl) thuTitleEl.textContent=`💚 Thu Theo Danh Mục – ${_tkLbl}`;
+  if(thuTitleEl) thuTitleEl.textContent=`💚 Thu Theo Danh Mục – ${tkLbl}`;
   if(thuCatsU.length){
     mkChart('chart-thu-cat','doughnut',{
       labels:thuCatsU,
@@ -3225,32 +3124,16 @@ function renderTKCharts(){
     const d=document.getElementById('thu-cat-detail');if(d)d.innerHTML='<div style="color:var(--ink3);font-size:12px;padding:8px;">Chưa có dữ liệu</div>';
   }
 
-  const cats=[...new Set(_tkChiM.map(x=>x.cat||'Khác'))];
-  const catAmts=cats.map(c=>_tkChiM.filter(x=>(x.cat||'Khác')===c).reduce((a,x)=>a+x.amt,0));
-  const catCols=cats.map((_,i)=>`hsl(${[30,200,270,160,340,60,100,220,10,130,190,90][i%12]},45%,45%)`);
-  const chiTitleEl=document.getElementById('tk-chi-cat-title');
-  if(chiTitleEl) chiTitleEl.textContent=`🏷️ Chi Theo Danh Mục – ${_tkLbl}`;
+  // Danh mục chi (bar ngang)
+  const cats=[...new Set(chiM.map(x=>x.cat||'Khác'))];
+  const catAmts=cats.map(c=>chiM.filter(x=>(x.cat||'Khác')===c).reduce((a,x)=>a+x.amt,0));
+  const catCols=cats.map((_,i)=>`hsl(${[160,45,220,30,270,10,190,90,340,130,60,200][i%12]},38%,45%)`);
   if(cats.length){
-    mkChart('chart-cat','doughnut',{
-      labels:cats,
-      datasets:[{data:catAmts,backgroundColor:catCols,borderWidth:2,borderColor:'#fff'}]
-    },{plugins:{legend:{display:false}}});
-    const detail=document.getElementById('chi-cat-detail');
-    if(detail){
-      const total=catAmts.reduce((a,x)=>a+x,0)||1;
-      detail.innerHTML=cats.map((c,i)=>`
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <span style="width:9px;height:9px;border-radius:2px;background:${catCols[i]};flex-shrink:0;"></span>
-          <span style="flex:1;font-size:12px;">${c}</span>
-          <span style="font-size:12px;font-weight:600;color:#1a6b5a;">-${fmt(catAmts[i])}</span>
-          <span style="font-size:11px;color:var(--ink3);min-width:30px;text-align:right;">${Math.round(catAmts[i]/total*100)}%</span>
-        </div>`).join('');
-    }
+    mkChart('chart-cat','bar',{labels:cats,datasets:[{label:'Chi',data:catAmts,backgroundColor:catCols,borderRadius:3}]},
+      {indexAxis:'y',scales:{x:{beginAtZero:true},y:{ticks:{autoSkip:false,font:{size:11}}}}});
   } else {
     const c=document.getElementById('chart-cat');if(c&&c._ch){c._ch.destroy();c._ch=null;}
-    const d=document.getElementById('chi-cat-detail');if(d)d.innerHTML='<div style="color:var(--ink3);font-size:12px;padding:8px;">Chưa có dữ liệu</div>';
   }
-
 
   // ── BLOCK 5: Bảng cân đối tài sản ──
   const nlDotS = nl => nl==='xanh'?'💚':nl==='do'?'❤️':'💛';
@@ -3658,7 +3541,7 @@ const KCNL_TYPES = [
   '[G] Nhà 1 - Bản thân','[G] Nhà 2 - Cha mẹ','[G] Nhà 3 - Vợ / chồng',
   '[G] Nhà 4 - Hồn thiêng','[G] Nhà 5 - Thiên nhiên',
   '[N] Con cái','[N] Anh chị em','[N] Công việc','[N] Học tập','[N] Họ hàng / Xã hội',
-  '[D] Mạng XH vô ích','[D] Tức giận','[D] Lãng phí','[D] Trì hoãn','[D] Thờ ơ','[D] Lo lắng, bất an','[D] Buồn, phiền muộn'
+  '[D] Mạng XH vô ích','[D] Tức giận','[D] Lãng phí','[D] Trì hoãn','[D] Thờ ơ'
 ];
 const KCNL_TARGET = {G:{min:50,label:'≥ 50%'},N:{min:30,max:40,label:'30–40%'},D:{max:10,label:'< 10%'}};
 const KCNL_COLORS = {G:'#eaf7f0',N:'#fef9e7',D:'#fdf0f1'};
@@ -3830,40 +3713,40 @@ function renderKCNL(){
   // GỐC ở row 0 (rowspan 1), NHÁNH ở row 3 (rowspan 1), ĐỘC ở row 6 (rowspan 1), MỤC TIÊU ở row 10
   const msrCell = hi => {
     if(hi===0) return `
-      <td class="td-msr" id="kcnl-msr-0" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
+      <td class="td-msr" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
         <div style="font-size:11px;font-weight:700;color:#2d6a4f;">🟢 GỐC</div>
       </td>
       <td class="td-msr" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
         <div style="font-size:22px;font-weight:700;color:#2d6a4f;">${G}</div>
       </td>
       <td class="td-msr" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
-      <td class="td-msr" id="kcnl-msr-pct-0" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
+        <div style="font-size:16px;font-weight:700;color:#2d6a4f;">${pG}%</div>
         <div class="msr-goal ${pG>=50?'pass':'fail'}">${pG>=50?'✓ ≥50%':'✗ <50%'}</div>
       </td>`;
     if(hi===3) return `
-      <td class="td-msr" id="kcnl-msr-3" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
+      <td class="td-msr" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
         <div style="font-size:11px;font-weight:700;color:#8a6200;">🌿 NHÁNH</div>
       </td>
       <td class="td-msr" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
         <div style="font-size:22px;font-weight:700;color:#8a6200;">${N}</div>
       </td>
       <td class="td-msr" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
-      <td class="td-msr" id="kcnl-msr-pct-3" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
+        <div style="font-size:16px;font-weight:700;color:#8a6200;">${pN}%</div>
         <div class="msr-goal ${pN>=30&&pN<=40?'pass':'fail'}">${pN>=30&&pN<=40?'✓ 30-40%':'✗ 30-40%'}</div>
       </td>`;
     if(hi===6) return `
-      <td class="td-msr" id="kcnl-msr-6" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
+      <td class="td-msr" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
         <div style="font-size:11px;font-weight:700;color:#8b1e2d;">🔴 ĐỘC</div>
       </td>
       <td class="td-msr" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
         <div style="font-size:22px;font-weight:700;color:#8b1e2d;">${D}</div>
       </td>
       <td class="td-msr" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
-      <td class="td-msr" id="kcnl-msr-pct-6" style="text-align:center;vertical-align:middle;border-bottom:2px solid #ccc;">
+        <div style="font-size:16px;font-weight:700;color:#8b1e2d;">${pD}%</div>
         <div class="msr-goal ${pD<10?'pass':'fail'}">${pD<10?'✓ <10%':'✗ <10%'}</div>
       </td>`;
     if(hi===10) return `
-      <td class="td-msr" id="kcnl-msr-10" colspan="3" style="text-align:center;vertical-align:middle;background:#f0f7f4;font-size:10px;line-height:1.8;padding:8px;">
+      <td class="td-msr" colspan="3" style="text-align:center;vertical-align:middle;background:#f0f7f4;font-size:10px;line-height:1.8;padding:8px;">
         🎯 MỤC TIÊU<br><b>🟢 GỐC ≥ 50%</b><br><b>🌿 NHÁNH 30–40%</b><br><b>🔴 ĐỘC &lt; 10%</b>
       </td>`;
     return `<td class="td-msr" colspan="3" style="background:#fafafa;"></td>`;
@@ -3943,39 +3826,9 @@ function kcnlOnTypeChange(di,hi,val){
   if(!kcnlWeeks[key]) kcnlWeeks[key]=kcnlBlankWeek(kcnlCurrentWeekStart);
   const actEl=document.getElementById(`kcnl-act-${di}-${hi}`);
   kcnlWeeks[key].days[di].cells[hi]={h:hi,act:actEl?.value||'',type:val};
-  // Cập nhật đo lường ngay
-  renderKCNLMeasure();
-  // Auto-save
+  // Auto-save ngay khi chọn loại
   if(_autoSaveTimer) clearTimeout(_autoSaveTimer);
   _autoSaveTimer = setTimeout(()=>{ kcnlSave(); syncStatus('ok','Đã lưu ✓'); }, 800);
-}
-
-function renderKCNLMeasure(){
-  const key=kcnlWeekKey(kcnlCurrentWeekStart);
-  const week=kcnlWeeks[key];
-  if(!week) return;
-
-  const {G,N,D,total}=kcnlCalcStats(week);
-  const pG=total?Math.round(G/total*100):0;
-  const pN=total?Math.round(N/total*100):0;
-  const pD=total?Math.round(D/total*100):0;
-
-  const upd=(id,html)=>{const e=document.getElementById(id);if(e)e.innerHTML=html;};
-
-  // GỐC
-  upd('kcnl-msr-0',`<div style="font-size:11px;font-weight:700;color:#2d6a4f;">🟢 GỐC</div>`);
-  upd('kcnl-msr-pct-0',`<div style="font-size:16px;font-weight:700;color:#2d6a4f;">${pG}%</div><div class="msr-goal ${pG>=50?'pass':'fail'}">${pG>=50?'✓ ≥50%':'✗ <50%'}</div>`);
-  const cntG=document.querySelector('#kcnl-msr-0 + td');if(cntG)cntG.innerHTML=`<div style="font-size:22px;font-weight:700;color:#2d6a4f;">${G}</div>`;
-
-  // NHÁNH
-  upd('kcnl-msr-3',`<div style="font-size:11px;font-weight:700;color:#8a6200;">🌿 NHÁNH</div>`);
-  upd('kcnl-msr-pct-3',`<div style="font-size:16px;font-weight:700;color:#8a6200;">${pN}%</div><div class="msr-goal ${pN>=30&&pN<=40?'pass':'fail'}">${pN>=30&&pN<=40?'✓ 30-40%':'✗ 30-40%'}</div>`);
-  const cntN=document.querySelector('#kcnl-msr-3 + td');if(cntN)cntN.innerHTML=`<div style="font-size:22px;font-weight:700;color:#8a6200;">${N}</div>`;
-
-  // ĐỘC
-  upd('kcnl-msr-6',`<div style="font-size:11px;font-weight:700;color:#8b1e2d;">🔴 ĐỘC</div>`);
-  upd('kcnl-msr-pct-6',`<div style="font-size:16px;font-weight:700;color:#8b1e2d;">${pD}%</div><div class="msr-goal ${pD<10?'pass':'fail'}">${pD<10?'✓ <10%':'✗ <10%'}</div>`);
-  const cntD=document.querySelector('#kcnl-msr-6 + td');if(cntD)cntD.innerHTML=`<div style="font-size:22px;font-weight:700;color:#8b1e2d;">${D}</div>`;
 }
 
 function renderKCNLHist(){
@@ -4034,77 +3887,66 @@ function renderTKCorr(){
     const wEndKey=kcnlFmtDate(wEnd);
     const lbl=`${wStart.getDate()}/${wStart.getMonth()+1}`;
 
+    // NL từ KCNL
     const kcnlW=kcnlWeeks[wKey];
-    let pG=0,pN=0,pD=0,hasKcnl=false;
+    let pG=0,pD=0,hasKcnl=false;
     if(kcnlW){
       const st=kcnlCalcStats(kcnlW);
-      if(st.total>0){
-        pG=Math.round(st.G/st.total*100);
-        pN=Math.round(st.N/st.total*100);
-        pD=Math.round(st.D/st.total*100);
-        hasKcnl=true;
-      }
+      if(st.total>0){ pG=Math.round(st.G/st.total*100); pD=Math.round(st.D/st.total*100); hasKcnl=true; }
     }
 
+    // Thu/Chi trong tuần
     const inW=x=>x.date&&x.date>=wKey&&x.date<=wEndKey;
     const thuW=D.thu.filter(inW), chiW=D.chi.filter(inW);
     const thuT=thuW.reduce((a,x)=>a+x.amt,0);
     const chiNLD=chiW.filter(x=>x.nl==='do').reduce((a,x)=>a+x.amt,0);
     const thuNLX=thuW.filter(x=>x.nl==='xanh').reduce((a,x)=>a+x.amt,0);
     const nlRong=thuNLX-chiNLD;
-    weekData.push({lbl,wKey,pG,pN,pD,hasKcnl,thuT,chiNLD,nlRong});
+    weekData.push({lbl,wKey,pG,pD,hasKcnl,thuT,chiNLD,nlRong});
   }
 
-  // Biểu đồ 1: % GỐC (cột xanh) + % NHÁNH (cột vàng) + Thu vào (đường)
+  // Biểu đồ 1: % GỐC vs Thu vào
   mkChart('chart-corr-g','bar',{
     labels:weekData.map(w=>w.lbl),
     datasets:[
-      {label:'% NL Gốc', data:weekData.map(w=>w.pG), backgroundColor:'rgba(45,106,79,.75)', borderRadius:3, yAxisID:'y'},
-      {label:'% NL Nhánh', data:weekData.map(w=>w.pN), backgroundColor:'rgba(138,98,0,.6)', borderRadius:3, yAxisID:'y'},
-      {label:'Thu vào', data:weekData.map(w=>w.thuT), borderColor:'#2d6a4f', backgroundColor:'rgba(45,106,79,.1)', borderWidth:2, type:'line', yAxisID:'y2', tension:.3, pointRadius:3, fill:false}
-    ]
-  },{
-    scales:{
-      y:{beginAtZero:true,max:100,position:'left',stacked:false,ticks:{callback:v=>v+'%',font:{size:10}},title:{display:true,text:'% NL',font:{size:9}}},
-      y2:{beginAtZero:true,position:'right',ticks:{callback:v=>fmtAxis(v),font:{size:10}},grid:{display:false},title:{display:true,text:'Thu vào',font:{size:9}}}
-    }
-  });
-
-  // Biểu đồ 2: % ĐỘC vs Chi NL Đỏ (giữ nguyên)
-  mkChart('chart-corr-d','bar',{
-    labels:weekData.map(w=>w.lbl),
-    datasets:[
-      {label:'% NL Độc', data:weekData.map(w=>w.pD), backgroundColor:'rgba(139,30,45,.65)', borderRadius:4, yAxisID:'y'},
-      {label:'Chi NL Đỏ', data:weekData.map(w=>w.chiNLD), backgroundColor:'rgba(139,30,45,.15)', borderColor:'#8b1e2d', borderWidth:2, type:'line', yAxisID:'y2', tension:.3, pointRadius:3}
+      {label:'% NL Gốc',data:weekData.map(w=>w.pG),backgroundColor:'rgba(45,106,79,.7)',borderRadius:4,yAxisID:'y'},
+      {label:'Thu vào',data:weekData.map(w=>w.thuT),backgroundColor:'rgba(45,106,79,.15)',borderColor:'#2d6a4f',borderWidth:2,type:'line',yAxisID:'y2',tension:.3,pointRadius:3}
     ]
   },{scales:{
     y:{beginAtZero:true,max:100,position:'left',ticks:{callback:v=>v+'%',font:{size:10}}},
     y2:{beginAtZero:true,position:'right',ticks:{callback:v=>fmtAxis(v),font:{size:10}},grid:{display:false}}
   }});
 
-  // Bảng tóm tắt — thêm cột NHÁNH
+  // Biểu đồ 2: % ĐỘC vs Chi NL Đỏ
+  mkChart('chart-corr-d','bar',{
+    labels:weekData.map(w=>w.lbl),
+    datasets:[
+      {label:'% NL Độc',data:weekData.map(w=>w.pD),backgroundColor:'rgba(139,30,45,.65)',borderRadius:4,yAxisID:'y'},
+      {label:'Chi NL Đỏ',data:weekData.map(w=>w.chiNLD),backgroundColor:'rgba(139,30,45,.15)',borderColor:'#8b1e2d',borderWidth:2,type:'line',yAxisID:'y2',tension:.3,pointRadius:3}
+    ]
+  },{scales:{
+    y:{beginAtZero:true,max:100,position:'left',ticks:{callback:v=>v+'%',font:{size:10}}},
+    y2:{beginAtZero:true,position:'right',ticks:{callback:v=>fmtAxis(v),font:{size:10}},grid:{display:false}}
+  }});
+
+  // Bảng tóm tắt
   const tbl=document.getElementById('tk-corr-table');
   if(tbl){
     tbl.innerHTML=`<thead><tr style="background:var(--bg);">
       <th style="padding:7px 10px;text-align:left;font-size:10px;color:var(--ink3);border-bottom:1px solid var(--bd);">Tuần</th>
       <th style="padding:7px 8px;text-align:center;font-size:10px;color:#2d6a4f;border-bottom:1px solid var(--bd);">🟢 GỐC</th>
-      <th style="padding:7px 8px;text-align:center;font-size:10px;color:#8a6200;border-bottom:1px solid var(--bd);">🌿 NHÁNH</th>
       <th style="padding:7px 8px;text-align:center;font-size:10px;color:#8b1e2d;border-bottom:1px solid var(--bd);">🔴 ĐỘC</th>
       <th style="padding:7px 8px;text-align:right;font-size:10px;color:var(--ink3);border-bottom:1px solid var(--bd);">Thu vào</th>
       <th style="padding:7px 8px;text-align:right;font-size:10px;color:var(--ink3);border-bottom:1px solid var(--bd);">Chi NL Đỏ</th>
       <th style="padding:7px 8px;text-align:right;font-size:10px;color:#7c3aed;border-bottom:1px solid var(--bd);">NL Ròng TC</th>
-    </tr></thead><tbody>${weekData.map(w=>{
-      const gPass=w.pG>=50, nPass=w.pN>=30&&w.pN<=40, dPass=w.pD<10;
-      return`<tr style="border-bottom:1px solid var(--bd);">
-        <td style="padding:7px 10px;font-size:12px;font-weight:500;">${w.lbl}${!w.hasKcnl?'<span style="font-size:9px;color:var(--ink3);margin-left:4px;">chưa ghi NL</span>':''}</td>
-        <td style="text-align:center;padding:7px 8px;font-size:12px;font-weight:600;color:${gPass?'#2d6a4f':'#8b1e2d'}">${w.hasKcnl?w.pG+'%':'–'}</td>
-        <td style="text-align:center;padding:7px 8px;font-size:12px;font-weight:600;color:${nPass?'#8a6200':'var(--ink3)'}">${w.hasKcnl?w.pN+'%':'–'}</td>
-        <td style="text-align:center;padding:7px 8px;font-size:12px;font-weight:600;color:${dPass?'#2d6a4f':'#8b1e2d'}">${w.hasKcnl?w.pD+'%':'–'}</td>
-        <td style="text-align:right;padding:7px 8px;font-size:12px;color:var(--x);">${w.thuT?'+'+fmt(w.thuT):'–'}</td>
-        <td style="text-align:right;padding:7px 8px;font-size:12px;color:var(--r);">${w.chiNLD?'−'+fmt(w.chiNLD):'–'}</td>
-        <td style="text-align:right;padding:7px 8px;font-size:12px;font-weight:600;color:${w.nlRong>=0?'#7c3aed':'#8b1e2d'};">${w.thuT||w.chiNLD?(w.nlRong>=0?'+':'')+fmt(w.nlRong):'–'}</td>
-      </tr>`;
-    }).join('')}</tbody>`;
+    </tr></thead><tbody>${weekData.map(w=>`<tr style="border-bottom:1px solid var(--bd);">
+      <td style="padding:7px 10px;font-size:12px;font-weight:500;">${w.lbl}${!w.hasKcnl?'<span style="font-size:9px;color:var(--ink3);margin-left:4px;">chưa ghi NL</span>':''}</td>
+      <td style="text-align:center;padding:7px 8px;font-size:12px;font-weight:600;color:${w.pG>=50?'#2d6a4f':'#8b1e2d'}">${w.hasKcnl?w.pG+'%':'–'}</td>
+      <td style="text-align:center;padding:7px 8px;font-size:12px;font-weight:600;color:${w.pD<10?'#2d6a4f':'#8b1e2d'}">${w.hasKcnl?w.pD+'%':'–'}</td>
+      <td style="text-align:right;padding:7px 8px;font-size:12px;color:var(--x);">${w.thuT?'+'+fmt(w.thuT):'–'}</td>
+      <td style="text-align:right;padding:7px 8px;font-size:12px;color:var(--r);">${w.chiNLD?'−'+fmt(w.chiNLD):'–'}</td>
+      <td style="text-align:right;padding:7px 8px;font-size:12px;font-weight:600;color:${w.nlRong>=0?'#7c3aed':'#8b1e2d'};">${w.thuT||w.chiNLD?(w.nlRong>=0?'+':'')+fmt(w.nlRong):'–'}</td>
+    </tr>`).join('')}</tbody>`;
   }
 
   // Insight
