@@ -447,6 +447,9 @@ textarea{resize:none;min-height:52px;}
       <div class="auth-field"><label>Email</label><input type="email" id="login-email" placeholder="email@gmail.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <div class="auth-field"><label>Mật khẩu</label><input type="password" id="login-pw" placeholder="Mật khẩu" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <button class="auth-btn auth-btn-main" onclick="doLogin()">Đăng nhập</button>
+      <div style="text-align:center;margin-top:10px;">
+        <button onclick="doForgotPassword()" style="background:none;border:none;cursor:pointer;font-size:12px;color:var(--ink3);font-family:var(--sans);text-decoration:underline;">Quên mật khẩu?</button>
+      </div>
       <div class="auth-divider">hoặc</div>
       <button class="auth-btn auth-btn-google" onclick="signInGoogle()">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" alt="">
@@ -1439,6 +1442,26 @@ async function doRegister(){
   } catch(e){
     const msgs={'auth/email-already-in-use':'Email đã được đăng ký','auth/invalid-email':'Email không hợp lệ','auth/weak-password':'Mật khẩu quá yếu'};
     authShowErr(msgs[e.code]||'Đăng ký thất bại: '+e.message);
+  }
+}
+
+async function doForgotPassword(){
+  const email = document.getElementById('login-email')?.value.trim();
+  if(!email){ authShowErr('Nhập email vào ô Email trước rồi nhấn Quên mật khẩu'); return; }
+  try{
+    await auth.sendPasswordResetEmail(email);
+    authShowErr('');
+    const errEl = document.getElementById('auth-err');
+    if(errEl){
+      errEl.style.background='#eaf4ee';
+      errEl.style.borderColor='var(--xbd)';
+      errEl.style.color='var(--x)';
+      errEl.style.display='block';
+      errEl.textContent='✓ Đã gửi email đặt lại mật khẩu. Kiểm tra hộp thư của bạn.';
+    }
+  } catch(e){
+    const msgs={'auth/user-not-found':'Email này chưa được đăng ký','auth/invalid-email':'Email không hợp lệ'};
+    authShowErr(msgs[e.code]||'Lỗi: '+e.message);
   }
 }
 
